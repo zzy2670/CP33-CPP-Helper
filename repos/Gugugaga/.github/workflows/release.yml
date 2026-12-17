@@ -1,0 +1,155 @@
+name: Build and release executables
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (留空则自动使用 v0.0.<run_number>)"
+        required: false
+        type: string
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: qigumi_grabber
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            os: ubuntu-latest
+            artifact_name: QigumiGrabber-linux
+            binary_name: QigumiGrabber-linux
+            artifact_path: qigumi_grabber/dist/QigumiGrabber-linux
+            hidden_imports: ""
+            webui_data: 'webui/static:qigumi_grabber/webui/static'
+          - platform: macos
+            os: macos-latest
+            artifact_name: QigumiGrabber-macos
+            binary_name: QigumiGrabber-macos
+            artifact_path: qigumi_grabber/dist/QigumiGrabber-macos
+            hidden_imports: ""
+            webui_data: 'webui/static:qigumi_grabber/webui/static'
+          - platform: windows
+            os: windows-latest
+            artifact_name: QigumiGrabber-windows
+            binary_name: QigumiGrabber-windows
+            artifact_path: qigumi_grabber/dist/QigumiGrabber-windows.exe
+            hidden_imports: "--hidden-import win32com.client --hidden-import pythoncom --hidden-import pywintypes"
+            webui_data: 'webui/static;qigumi_grabber/webui/static'
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          path: qigumi_grabber
+          # 手动运行始终打包默认分支最新提交；标签触发则严格打包该标签。
+          ref: ${{ github.event_name == 'push' && github.ref || github.event.repository.default_branch }}
+          fetch-depth: 1
+
+      - name: Show packaged revision
+        shell: bash
+        run: |
+          echo "Packaging revision: $(git rev-parse HEAD)"
+          git log -1 --oneline
+          test -f task_config.py
+          echo "Task-config source: $(git log -1 --format=%h -- task_config.py)"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install --upgrade pyinstaller
+
+      - name: Headless mode smoke test
+        shell: bash
+        run: |
+          printf '0\n' | PYTHONPATH=.. QIGUMI_UI_MODE=headless \
+            QIGUMI_GRABBER_CONFIG="$RUNNER_TEMP/qigumi-config.json" \
+            python -m qigumi_grabber --headless
+          PYTHONPATH=.. QIGUMI_GRABBER_CONFIG="$RUNNER_TEMP/qigumi-config.json" \
+            python -m qigumi_grabber --self-test
+
+      - name: Build executable
+        shell: bash
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onefile --console
+          --name ${{ matrix.binary_name }} --paths ".."
+          --hidden-import qigumi_grabber.app_mode
+          --hidden-import qigumi_grabber.tasks
+          --hidden-import qigumi_grabber.report
+          --hidden-import qigumi_grabber.self_test
+          --hidden-import qigumi_grabber.grab_window
+          --hidden-import qigumi_grabber.alipay
+          --hidden-import qigumi_grabber.serverchan
+          --hidden-import qigumi_grabber.proxy
+          --hidden-import qigumi_grabber.notify
+          --hidden-import qigumi_grabber.task_config
+          --hidden-import qigumi_grabber.webui
+          --hidden-import qigumi_grabber.webui.server
+          --add-data "${{ matrix.webui_data }}"
+          ${{ matrix.hidden_imports }} __main__.py
+
+      - name: Upload platform artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_path }}
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: QigumiGrabber-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Set release tag
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            release_tag="${{ inputs.release_tag }}"
+            if [ -z "$release_tag" ]; then
+              release_tag="v0.0.${{ github.run_number }}"
+            fi
+          else
+            release_tag="${{ github.ref_name }}"
+          fi
+          echo "RELEASE_TAG=$release_tag" >> "$GITHUB_ENV"
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" release-assets/* --clobber
+          else
+            gh release create "$RELEASE_TAG" release-assets/* \
+              --target "${{ github.sha }}" \
+              --title "QigumiGrabber $RELEASE_TAG" \
+              --generate-notes
+          fi

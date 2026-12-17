@@ -15,7 +15,7 @@ from utils.sale_time import BEIJING, parse_beijing_sale_time, sale_timestamp_sec
 resale = importlib.import_module("webui.workers.resale_worker")
 presale = importlib.import_module("webui.workers.presale_worker")
 ROOT = Path(__file__).resolve().parents[1]
-TEMP_ROOT = Path("I:/CP33_Ticket") if Path("I:/CP33_Ticket").exists() else ROOT
+TEMP_ROOT = ROOT
 LIMIT_BODY = {"isSuccess": False, "errorCode": -99999,
               "message": "通道拥挤，请稍后再试"}
 

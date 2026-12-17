@@ -1,0 +1,102 @@
+[
+  {
+    "platform": "bili",
+    "id": "1008758",
+    "name": "深圳·新白马次元9号x韭菜动漫节",
+    "source_url": "https://show.bilibili.com/api/ticket/project/getV2?version=134&id=1008758",
+    "verified_at": "2026-12-16T20:38:43.869944+00:00",
+    "verified_epoch": 1797453523.869944,
+    "on_sale_verified": true,
+    "http_status": 200,
+    "sale_flag": "预售中",
+    "sale_begin": 1796054400,
+    "sale_end": 1798365600,
+    "verification": "公开 API 核实：预售中；库存与下单资格以平台为准"
+  },
+  {
+    "platform": "bili",
+    "id": "1008623",
+    "name": "上海·少女前线2:追放 鎏金会宴",
+    "source_url": "https://show.bilibili.com/api/ticket/project/getV2?version=134&id=1008623",
+    "verified_at": "2026-12-16T20:38:43.869944+00:00",
+    "verified_epoch": 1797453523.869944,
+    "on_sale_verified": true,
+    "http_status": 200,
+    "sale_flag": "预售中",
+    "sale_begin": 1796788800,
+    "sale_end": 1799568000,
+    "verification": "公开 API 核实：预售中；库存与下单资格以平台为准"
+  },
+  {
+    "platform": "bili",
+    "id": "1008937",
+    "name": "长春·圣诞主题限定展",
+    "source_url": "https://show.bilibili.com/api/ticket/project/getV2?version=134&id=1008937",
+    "verified_at": "2026-12-16T20:38:43.870944+00:00",
+    "verified_epoch": 1797453523.870944,
+    "on_sale_verified": true,
+    "http_status": 200,
+    "sale_flag": "预售中",
+    "sale_begin": 1796832000,
+    "sale_end": 1798214399,
+    "verification": "公开 API 核实：预售中；库存与下单资格以平台为准"
+  },
+  {
+    "platform": "bili",
+    "id": "1008064",
+    "name": "上海·异世界嘉年华03",
+    "source_url": "https://show.bilibili.com/api/ticket/project/getV2?version=134&id=1008064",
+    "verified_at": "2026-12-16T20:38:43.871460+00:00",
+    "verified_epoch": 1797453523.871461,
+    "on_sale_verified": true,
+    "http_status": 200,
+    "sale_flag": "预售中",
+    "sale_begin": 1795363200,
+    "sale_end": 1798362000,
+    "verification": "公开 API 核实：预售中；库存与下单资格以平台为准"
+  },
+  {
+    "platform": "cpp",
+    "id": "7733",
+    "name": "CPP测试活动 7733",
+    "source_url": "https://www.allcpp.cn/allcpp/ticket/getTicketTypeList.do?eventMainId=7733",
+    "verified_at": "2026-12-16T20:38:43.871460+00:00",
+    "verified_epoch": 1797453523.871461,
+    "on_sale_verified": false,
+    "http_status": 200,
+    "verification": "公开查询失败（JSONDecodeError），当前在售状态未核实"
+  },
+  {
+    "platform": "cpp",
+    "id": "7697",
+    "name": "CPP测试活动 7697",
+    "source_url": "https://www.allcpp.cn/allcpp/ticket/getTicketTypeList.do?eventMainId=7697",
+    "verified_at": "2026-12-16T20:38:43.871460+00:00",
+    "verified_epoch": 1797453523.871461,
+    "on_sale_verified": false,
+    "http_status": 200,
+    "verification": "公开查询失败（JSONDecodeError），当前在售状态未核实"
+  },
+  {
+    "platform": "cpp",
+    "id": "7676",
+    "name": "CPP测试活动 7676",
+    "source_url": "https://www.allcpp.cn/allcpp/ticket/getTicketTypeList.do?eventMainId=7676",
+    "verified_at": "2026-12-16T20:38:43.872462+00:00",
+    "verified_epoch": 1797453523.8724627,
+    "on_sale_verified": false,
+    "http_status": 200,
+    "verification": "公开查询失败（JSONDecodeError），当前在售状态未核实"
+  },
+  {
+    "platform": "cpp",
+    "id": "7536",
+    "name": "CPP测试活动 7536",
+    "source_url": "https://www.allcpp.cn/allcpp/ticket/getTicketTypeList.do?eventMainId=7536",
+    "verified_at": "2026-12-16T20:38:43.872462+00:00",
+    "verified_epoch": 1797453523.8724627,
+    "on_sale_verified": false,
+    "http_status": 200,
+    "verification": "公开查询失败（JSONDecodeError），当前在售状态未核实"
+  }
+]

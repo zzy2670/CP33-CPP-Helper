@@ -1,42 +1,50 @@
-# Account, login and local environment data (also in nested directories)
-environment_*.json
-cookies.json
-env_config.json
-presale_config.json
-.resale_config.json
-*local*.json
+# Private runtime state; keep source packages such as utils/config tracked.
 .env
 .env.*
-*.pem
-*.key
-/config/
-*_config.json
-.*_config.json
+environment_*.json
+cookies.json
+cookies.json.*
+config.json
 accounts/
 task_configs/
-logs/
-*.log
+env_config.json
+presale_config.json
+resale_config.json
+/repos/RanaRun/config/
+.resale_config.json
+*_local.json
+cp33_d2_*.json
+*.pem
+*.key
 *.har
 *.pcap
 *.pcapng
-
-# Python, local dependencies and temporary outputs
-__pycache__/
-*.py[cod]
+# Runtime logs, cache, environments
+logs/
+btb_logs/
+*.log
+.venvs/
 .venv/
 venv/
+venvs/
 .runtime/
+__pycache__/
+*.py[cod]
 .pytest_cache/
 .coverage
 htmlcov/
-build/
-dist/
-*.egg-info/
+cache/
+tmp/
 *.tmp
 *.bak
 *.zip
-
-# Editor and operating-system metadata
+*.egg-info/
+build/
+dist/
+# Locally generated dashboard state (clean defaults stay tracked)
+dashboard/workers_state.json
+dashboard/processes.json
+# Editors and OS
 .idea/
 .vscode/
 .DS_Store

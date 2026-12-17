@@ -1,57 +1,68 @@
-# CP33 CPP Helper（Windows 交接版）
+# CP33 三平台便携控制套件
 
-基于 [miaowuawa/RanaRun](https://github.com/miaowuawa/RanaRun) 整理，保留上游 MIT [LICENSE](LICENSE) 和作者署名。本交接版建议仅供个人学习、非商业使用，并遵守平台规则；该使用建议不改变 MIT 许可授予的权利。
+将 CPP、B 站会员购、奇谷米及统一实时控制台放在同一目录。支持 Windows，源码目录可放到任意有写入权限的本地路径（包括含空格的路径）；启动器以自身所在目录解析路径。首次安装需要网络和 **Python 3.11 或 3.12**（建议从 python.org 安装并勾选 Python Launcher / Add to PATH）。无需管理员权限。
 
-## 约 3 分钟快速开始
+## 三步开始
 
-前提：Windows 已安装 **Python 3.10、3.11 或 3.12**，可从 [Python 官网](https://www.python.org/downloads/windows/) 安装，并勾选 Python Launcher / Add Python to PATH。安装依赖所需时间取决于网络，首次使用还需预留短信登录时间。
+1. 双击 `setup_windows.bat`：默认安装三个平台，分别创建 `.venvs/cpp`、`.venvs/bili`、`.venvs/qigumi`，依赖互相隔离。等待全部显示 ready；失败可重跑。
+2. 双击 `start_dashboard.bat`（`start_all.bat` 会同时打开三个平台界面和控制台，请勿重复启动），打开 **http://127.0.0.1:8888/**。脚本会等待服务就绪后打开浏览器，控制台服务在后台运行；终端会打印服务 PID。
+3. 在控制台打开各平台界面，使用自己的账号登录，选择活动/场次/票档，完成核对后手动启动任务。仓库不携带任何账号、登录态、个人任务或历史日志。首次显示“未登录”“未配置”是正常状态。
 
-1. 下载 ZIP 并**完整解压**，或 clone 本仓库。不要在 ZIP 预览里运行。
-2. 双击 **`setup_windows.bat`**，等待显示 `Setup complete`。脚本自动创建 `.venv`、安装依赖并验证导入；失败时查看窗口中的报错，再次运行即可重试。
-3. 双击 **`start_webui.bat`**。浏览器自动打开 **http://127.0.0.1:5000/**；若未自动打开，手动输入此地址。保持终端窗口开启。
-4. 在“环境管理”点击“创建环境”，创建自己的环境，再点击“登录”，使用自己的手机号发送短信并填写验证码。
-5. 在“票务查询”可用 **CP33** 关键词核对活动；二开进入“预售模式”，回流进入“回流模式”。在对应模式选择已登录环境，输入活动 ID **`7454`** 并点击“查询票种”，核对日期和票种，选择自己的购票人。
-6. 按下方建议填写参数，创建进程后查看日志。**锁单成功后，立即去手机 CPP App 的“待支付”订单完成付款。** 本交接版已移除上游旧支付转换模块中的硬编码私钥，禁用依赖该模块的自动支付链接转换。
+CPP 界面也可用 PowerShell 运行 `./start_cpp.ps1`，地址 http://127.0.0.1:5000/；B 站运行 `./start_bili.ps1`，地址 http://127.0.0.1:7860/；奇谷米运行 `./start_qigumi.ps1` 进入终端菜单。如执行策略拦截脚本，可用 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start_cpp.ps1`，其他脚本同理。奇谷米需在终端“设置”中自行启用 WebUI 并设置访问密码，具体端口以程序提示为准。
 
-停止任务请使用 WebUI 的进程停止按钮；关闭服务按终端里的 `Ctrl+C`。启动脚本只监听本机地址。若提示 5000 端口占用，脚本会退出，保留原服务；请先确认占用者，不要重复启动多个实例。
+安装单个平台：`setup_windows.bat cpp`、`setup_windows.bat bili`、`setup_windows.bat qigumi`。PowerShell 可用 `./setup_windows.ps1 -Platforms cpp,bili`。统一控制台使用 cpp 环境；只装其他平台时需额外安装 cpp 才能运行控制台。安装阶段需要下载依赖，“便携”指源码和运行状态定位不依赖固定盘符，并非预装离线 Python；移动目录后应重新运行安装器重建虚拟环境。
 
-## 2026 年 12 月 CP33 修复
+## 目录与控制方式
 
-- **短信登录误报“用户不存在”**：补齐 `brotli>=1.1.0`，让声明支持 `br` 压缩的 HTTP 客户端能够正确解压响应。
-- **海外电脑时区**：手动输入的开售时间按北京时间 UTC+8 解析；API 毫秒时间戳按绝对时间使用，避免受 Windows 所在时区影响。
-- **预售开售时间**：按活动 `event_id` 取 `ticketTypeList`，再匹配所选 `ticket_id` 的 `sellStartTime`；支持显式 `sell_start_time_ms`，缺失或无效时间会报错，避免错误地立即开抢。
-- **403“通道拥挤”及 429**：查询接口返回限流标记，回流进程记录 `[限流退避]`，按约 15 → 30 → 60 → 120 → 180 秒退避，每次另加 0–5 秒随机等待。恢复正常响应后记录 `[限流恢复]` 并继续检测，连续次数归零。空响应也会警告并短暂等待。
-
-退避减少持续请求导致的限流延长，**不保证解除风控或避免封号**；恢复时间与账号、网络和接口规则有关。日志中看见冷静倒计时就等待，不要同时再开多个任务。持续限流时停止任务，稍后再试。
-
-## 建议参数
-
-| 场景 | 建议 |
+| 目录 / 入口 | 用途 |
 | --- | --- |
-| 无代理回流 | **单进程**；刷新延迟 `refresh_delay` 从 **1.5–2.0 秒**起，不要叠加多个任务压同一 IP |
-| 预售二开 | `time_offset = 0`；前 2 秒爆发延迟 **70ms**，之后正常延迟 **150ms**；这些是沿用配置，并非平台认可的安全阈值 |
-| 遇到 403 / 429 | 观察 `[限流退避]`，等待自动恢复；不要通过重启绕过冷静时间 |
-| 下单成功 | 及时停止不需要的任务，去手机 CPP App“待支付”付款 |
+| `repos/RanaRun/` | CPP 的 WebUI / TUI、预售与回流工作进程 |
+| `repos/biliTickerBuy/` | B 站会员购界面与任务 |
+| `repos/Gugugaga/` | 奇谷米终端、可选 WebUI 与研究工具 |
+| `repos/qigumi_grabber/__init__.py` | exFAT 下无需目录链接的包兼容层 |
+| `dashboard/` | 三平台状态、余量、检查清单、启动入口和进程控制 |
+| `.venvs/` | 三个独立 Python 环境（首次安装生成） |
+| `tmp/`、`cache/`、`logs/` | 当前目录内的临时文件、缓存及运行日志 |
 
-预售前校准系统时间，核对日志里的北京时间、日期和票种。回流模式无需高频猛攻，建议关闭“猛攻模式”。抢票成功受余票、限购、网络和平台状态影响，程序不保证成功。
+控制台显示配置、进程及日志状态；账号登录、购票人和订单参数仍由各平台原生界面配置。登录和启用任务均需要用户主动操作。先核对活动、场次、实名人和开售时间，停止旧任务后再调整配置。关闭平台窗口前先在界面停止工作进程；关闭浏览器不会停止控制台服务；可用 `Stop-Process -Id <启动时打印的PID>` 退出该服务。它不会自动结束已启动的平台窗口，可分别关闭。所有服务默认仅绑定本机，请勿通过端口映射暴露到公网。
 
-## 本地数据与交接
+## 平台状态（2026-12-17 实战记录）
 
-仓库不附带任何人的登录环境或订单。首次运行后生成的环境、账号配置、任务配置和日志仅应保留在自己的电脑；不要上传 GitHub，也不要把运行后的整个文件夹发给别人。`.gitignore` 已忽略常见运行数据，但新增文件仍须人工检查后再提交。`.runtime` 保存脚本的临时文件、pip 缓存和 Python 缓存，`.venv` 保存独立依赖。
+以下为此前实战记录，不是本次打包的实时购票结果，也不保证未来成功。
 
-如果登录失败，先确认安装脚本成功，再核对短信和平台状态。网络错误请查看终端和 WebUI 进程日志，分享截图前遮住手机号、购票人、登录信息、订单和支付信息。
+- **CPP（RanaRun）：主力推荐。** 此前实测 10 秒锁单。包含 `brotli>=1.1.0`、预售活动 ID / `sellStartTime`、UTC+8 开售时间，以及 403/429 指数退避和自动恢复修复。无代理回流建议单进程，请求间隔至少 **1.5–2.0 秒**；不要多进程叠加请求。
+- **B 站会员购（biliTickerBuy）：次主力推荐。** 登录前先在手机 B 站 App 完成同人礼仪答题。回流遇 429，建议使用 `--interval 1200 --rate-limit-delay-ms 1500`（毫秒）。含北京时间日期修复，并尊重 `GRADIO_TEMP_DIR` 临时目录设置。
+- **奇谷米（Gugugaga）：内置并修复跨时区问题。** 2026-12-17 实测 `orderConfirm` 阶段服务端返回 `code=3001 验签失败`，App 签名已升级。目前适合余量监控/研究，等待上游更新协议后再用于下单。自检通过只说明本地逻辑可运行，不代表服务端签名协议已经恢复。
 
-## 测试与其他渠道
+三个平台的开售时间按北京时间 UTC+8 解释，电脑在其他时区时也按北京时间计算。请保持系统时间同步。遇到限流应降低频率并等待恢复；库存与下单结果以平台最终显示为准。
 
-安装完成后可在仓库目录打开 PowerShell，运行：
+## 本地验证
+
+在仓库根目录执行（无需账号、不下单）：
 
 ```powershell
-$env:TEMP = Join-Path $PWD '.runtime'
-$env:TMP = $env:TEMP
-$env:PYTHONPYCACHEPREFIX = Join-Path $env:TEMP 'pycache'
-.\.venv\Scripts\python.exe -m unittest tests/test_cp33_fixes.py -v
+Push-Location repos/RanaRun
+..\..\.venvs\cpp\Scripts\python.exe -m unittest tests/test_cp33_fixes.py
+Pop-Location
+.\.venvs\bili\Scripts\python.exe -m pip install pytest
+Push-Location repos/biliTickerBuy
+..\..\.venvs\bili\Scripts\python.exe -m pytest tests/test_cp33_event_dates.py
+Pop-Location
+Push-Location repos
+..\.venvs\qigumi\Scripts\python.exe -m qigumi_grabber --self-test
+Pop-Location
 ```
 
-测试通过 mock 验证限流识别、退避、恢复和时间处理，不访问真实票务接口或提交订单。
+控制台可用 `./start_dashboard.ps1 -Port 8889 -NoBrowser` 临时换端口，检查 `/`、`/api/overview`、`/api/workers` 后用启动器打印的 PID 停止服务。端口占用时关闭自己先前启动的对应服务，勿终止不明进程。依赖安装失败请检查 Python 版本和网络后重跑安装器；已有环境会重新校验和安装依赖。
 
-可选第二渠道：[biliTickerBuy](https://github.com/mikumifa/biliTickerBuy)，用于其支持的平台场次；请按该项目说明核对场次是否上架、使用要求及许可，不代表 CPP 场次一定提供另一渠道。
+## 上游来源与授权
+
+- CPP：[miaowuawa/RanaRun](https://github.com/miaowuawa/RanaRun)，原 LICENSE 保留于 `repos/RanaRun/LICENSE`，根目录保留原导出仓库 LICENSE。
+- B 站：[mikumifa/biliTickerBuy](https://github.com/mikumifa/biliTickerBuy)，原 LICENSE 保留于 `repos/biliTickerBuy/LICENSE`。
+- 奇谷米：[miaowuawa/Gugugaga](https://github.com/miaowuawa/Gugugaga)，保留上游 README 与源码声明；本次使用的上游快照没有独立 LICENSE 文件，见其来源说明，使用或再分发前应自行确认上游授权。根目录 LICENSE 不替代各子项目的授权条款。
+
+仅供个人学习、研究和非商业使用，不出售服务，不保证抢票成功。请遵守平台规则、相关法律及各上游授权；不得将本套件用于商业倒票。所有修改是在保留上游署名基础上的本地兼容性与便携化修复。
+
+## 隐私与分享
+
+首次运行会在本目录生成账号、配置、登录态、任务和日志，它们已由 `.gitignore` 排除。**不要把运行过的整个文件夹直接压缩给别人**；请从 GitHub 下载干净源码或从已审查提交导出。Git 忽略规则无法清除已被跟踪的文件，也无法保护手工打包的私有文件。仓库不包含虚拟环境、嵌套 Git 仓库或私钥。
