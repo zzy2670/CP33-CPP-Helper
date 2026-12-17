@@ -1,0 +1,44 @@
+# Account, login and local environment data (also in nested directories)
+environment_*.json
+cookies.json
+env_config.json
+presale_config.json
+.resale_config.json
+*local*.json
+.env
+.env.*
+*.pem
+*.key
+/config/
+*_config.json
+.*_config.json
+accounts/
+task_configs/
+logs/
+*.log
+*.har
+*.pcap
+*.pcapng
+
+# Python, local dependencies and temporary outputs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.runtime/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+*.tmp
+*.bak
+*.zip
+
+# Editor and operating-system metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
